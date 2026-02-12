@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI &amp; Machine Learning Interactive Lab</title>
+  <meta name="description" content="Launcher page for the AI &amp; Machine Learning Interactive Lab modules.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark: #1A1B2E;
+      --dark-alt: #252640;
+      --teal: #00B4D8;
+      --mint: #48E5C2;
+      --cream: #F0F0F0;
+      --white: #FFFFFF;
+      --muted: #9B9DB7;
+      --code-bg: #2D2E45;
+      --warm: #FF6B6B;
+      --gold: #FFBE0B;
+      --purple: #A78BFA;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 0%, #2a2c4f 0%, var(--dark) 40%, #121321 100%);
+      color: var(--cream);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(26, 27, 46, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: "Space Mono", monospace;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+
+    .quick-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--cream);
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chip:hover,
+    .chip:focus-visible {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.3);
+      outline: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(0, 180, 216, 0.12), rgba(167, 139, 250, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      margin-bottom: 20px;
+      animation: fadeIn 0.5s ease both;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+      font-family: "Space Mono", monospace;
+      line-height: 1.2;
+      color: var(--white);
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.3rem);
+    }
+
+    h2 {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      margin-top: 6px;
+    }
+
+    .subtext {
+      color: var(--muted);
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    .section-card {
+      background: var(--dark-alt);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      padding: 18px;
+      margin-top: 16px;
+      animation: fadeIn 0.45s ease both;
+    }
+
+    .paths {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .path {
+      border-left: 4px solid var(--teal);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.15);
+      padding: 12px;
+    }
+
+    .path:nth-child(2) { border-left-color: var(--gold); }
+    .path:nth-child(3) { border-left-color: var(--warm); }
+    .path:nth-child(4) { border-left-color: var(--purple); }
+
+    .path-title {
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .path-seq {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .path-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .path-link:hover,
+    .path-link:focus-visible {
+      border-color: rgba(255, 255, 255, 0.34);
+      outline: none;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .module-card {
+      display: block;
+      background: var(--dark-alt);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 230px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .module-card:hover,
+    .module-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.26);
+      outline: none;
+    }
+
+    .module-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Space Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .diff {
+      font-size: 0.78rem;
+      font-family: "Space Mono", monospace;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+    }
+
+    .module-number {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .module-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.3;
+      color: var(--white);
+      font-family: "Space Mono", monospace;
+    }
+
+    .module-desc {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.42;
+    }
+
+    .open-label {
+      font-size: 0.82rem;
+      color: var(--mint);
+      font-family: "Space Mono", monospace;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .module-card {
+        min-height: 210px;
+      }
+    }
+
+    @media print {
+      .topbar,
+      .open-label {
+        display: none;
+      }
+      body {
+        background: #fff;
+        color: #111;
+      }
+      .hero,
+      .section-card,
+      .module-card {
+        box-shadow: none;
+        border: 1px solid #bbb;
+        background: #fff;
+        color: #111;
+      }
+      .subtext,
+      .module-desc,
+      .module-number,
+      .footer {
+        color: #333;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" aria-label="Page navigation">
+    <div class="topbar-inner">
+      <div class="brand">AI &amp; ML Interactive Lab</div>
+      <nav class="quick-links" aria-label="Jump links">
+        <a class="chip" href="#paths">Learning Paths</a>
+        <a class="chip" href="#modules">All Modules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">AI &amp; Machine Learning Interactive Lab</h1>
+      <p class="subtext">
+        Launch any interactive module below. Each activity is visual-first, touch-friendly, and designed for
+        exploration across beginner to advanced levels.
+      </p>
+    </section>
+
+    <section class="section-card" id="paths" aria-labelledby="paths-title">
+      <h2 id="paths-title">Suggested Learning Paths</h2>
+      <div class="paths">
+        <article class="path" aria-label="Path 1">
+          <p class="path-title">Path 1: How does AI work?</p>
+          <div class="path-seq">
+            <a class="path-link" href="microgpt-explorer.html">1. microGPT</a>
+            <a class="path-link" href="neural-network-playground.html">2. Neural Nets</a>
+            <a class="path-link" href="gradient-descent-mountain.html">4. Gradient</a>
+            <a class="path-link" href="tokenizer-lab.html">3. Tokens</a>
+            <a class="path-link" href="attention-explorer.html">5. Attention</a>
+            <a class="path-link" href="loss-function-zoo.html">6. Loss</a>
+          </div>
+        </article>
+        <article class="path" aria-label="Path 2">
+          <p class="path-title">Path 2: How does AI learn?</p>
+          <div class="path-seq">
+            <a class="path-link" href="training-dashboard.html">10. Dashboard</a>
+            <a class="path-link" href="loss-function-zoo.html">6. Loss</a>
+            <a class="path-link" href="gradient-descent-mountain.html">4. Gradient</a>
+            <a class="path-link" href="neural-network-playground.html">2. Neural Nets</a>
+            <a class="path-link" href="attention-explorer.html">5. Attention</a>
+          </div>
+        </article>
+        <article class="path" aria-label="Path 3">
+          <p class="path-title">Path 3: AI and society</p>
+          <div class="path-seq">
+            <a class="path-link" href="bias-detective.html">7. Bias</a>
+            <a class="path-link" href="confusion-matrix-game.html">12. Metrics</a>
+            <a class="path-link" href="prompt-engineering-lab.html">11. Prompts</a>
+          </div>
+        </article>
+        <article class="path" aria-label="Path 4">
+          <p class="path-title">Path 4: Computer vision</p>
+          <div class="path-seq">
+            <a class="path-link" href="image-convolution-lab.html">14. Convolution</a>
+            <a class="path-link" href="neural-network-playground.html">2. Neural Nets</a>
+            <a class="path-link" href="decision-tree-builder.html">13. Trees</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-card" id="modules" aria-labelledby="modules-title">
+      <h2 id="modules-title">All Modules</h2>
+      <div class="module-grid">
+        <a class="module-card" href="microgpt-explorer.html">
+          <div class="module-top"><span class="icon" style="background:#00B4D8;">M1</span><span class="diff">Intermediate</span></div>
+          <p class="module-number">Module 1</p><h3 class="module-title">microGPT Explorer</h3>
+          <p class="module-desc">Walk through tokenization, attention, training, and generation in a small GPT model.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="neural-network-playground.html">
+          <div class="module-top"><span class="icon" style="background:#48E5C2;">M2</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 2</p><h3 class="module-title">Neural Network Playground</h3>
+          <p class="module-desc">Build tiny neural networks and watch decision boundaries form as training runs live.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="tokenizer-lab.html">
+          <div class="module-top"><span class="icon" style="background:#FFBE0B;">M3</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 3</p><h3 class="module-title">Tokenizer Lab</h3>
+          <p class="module-desc">Compare character, word, and subword tokenization and step through BPE merging.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="gradient-descent-mountain.html">
+          <div class="module-top"><span class="icon" style="background:#FF6B6B;">M4</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 4</p><h3 class="module-title">Gradient Descent Mountain</h3>
+          <p class="module-desc">Explore optimization by rolling a ball downhill across 2D and 3D loss landscapes.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="attention-explorer.html">
+          <div class="module-top"><span class="icon" style="background:#A78BFA;">M5</span><span class="diff">Intermediate</span></div>
+          <p class="module-number">Module 5</p><h3 class="module-title">Attention Sentence Explorer</h3>
+          <p class="module-desc">Inspect attention heatmaps, multi-head patterns, and Q/K/V flow on real sentences.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="loss-function-zoo.html">
+          <div class="module-top"><span class="icon" style="background:#FFBE0B;">M6</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 6</p><h3 class="module-title">Loss Function Zoo</h3>
+          <p class="module-desc">Build intuition for MSE, MAE, cross-entropy, and how each measures model error.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="bias-detective.html">
+          <div class="module-top"><span class="icon" style="background:#FF6B6B;">M7</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 7</p><h3 class="module-title">Bias Detective</h3>
+          <p class="module-desc">Investigate dataset and model bias through interactive case studies and fairness checks.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="perceptron-to-gpt.html">
+          <div class="module-top"><span class="icon" style="background:#00B4D8;">M8</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 8</p><h3 class="module-title">Perceptron to GPT Timeline</h3>
+          <p class="module-desc">Travel through key AI breakthroughs from early perceptrons to modern transformers.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="embeddings-explorer.html">
+          <div class="module-top"><span class="icon" style="background:#A78BFA;">M9</span><span class="diff">Intermediate</span></div>
+          <p class="module-number">Module 9</p><h3 class="module-title">Embeddings Explorer</h3>
+          <p class="module-desc">Map words and ideas into vector space to see similarity and semantic grouping visually.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="training-dashboard.html">
+          <div class="module-top"><span class="icon" style="background:#00B4D8;">M10</span><span class="diff">Intermediate</span></div>
+          <p class="module-number">Module 10</p><h3 class="module-title">Training Dashboard</h3>
+          <p class="module-desc">Monitor training and validation metrics, checkpoints, and run events over time.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="prompt-engineering-lab.html">
+          <div class="module-top"><span class="icon" style="background:#48E5C2;">M11</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 11</p><h3 class="module-title">Prompt Engineering Lab</h3>
+          <p class="module-desc">Practice writing stronger prompts with simulated model responses and scoring feedback.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="confusion-matrix-game.html">
+          <div class="module-top"><span class="icon" style="background:#FFBE0B;">M12</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 12</p><h3 class="module-title">Confusion Matrix Game</h3>
+          <p class="module-desc">Sort classification outcomes into TP, FP, TN, and FN while tracking core metrics.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="decision-tree-builder.html">
+          <div class="module-top"><span class="icon" style="background:#48E5C2;">M13</span><span class="diff">Beginner</span></div>
+          <p class="module-number">Module 13</p><h3 class="module-title">Decision Tree Builder</h3>
+          <p class="module-desc">Create, test, and prune decision trees to see interpretable machine learning in action.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="image-convolution-lab.html">
+          <div class="module-top"><span class="icon" style="background:#A78BFA;">M14</span><span class="diff">Intermediate</span></div>
+          <p class="module-number">Module 14</p><h3 class="module-title">Image Convolution Lab</h3>
+          <p class="module-desc">Apply filters and feature maps to understand how CNNs detect edges and patterns.</p>
+          <span class="open-label">Open module</span>
+        </a>
+        <a class="module-card" href="reinforcement-learning-game.html">
+          <div class="module-top"><span class="icon" style="background:#FF6B6B;">M15</span><span class="diff">Advanced</span></div>
+          <p class="module-number">Module 15</p><h3 class="module-title">RL Grid World</h3>
+          <p class="module-desc">Train an agent with rewards, Q-values, and exploration to solve custom grid mazes.</p>
+          <span class="open-label">Open module</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      AI &amp; ML Interactive Lab • Valley Stream Central High School District • Built for learning, not grades 🎓
+    </footer>
+  </main>
+</body>
+</html>

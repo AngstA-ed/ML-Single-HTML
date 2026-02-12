@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neural Network Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark: #1A1B2E; --dark-alt: #252640; --teal: #00B4D8; --mint: #48E5C2;
+      --cream: #F0F0F0; --white: #FFFFFF; --muted: #9B9DB7; --warm: #FF6B6B;
+      --gold: #FFBE0B; --purple: #A78BFA;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"DM Sans",sans-serif; color:var(--cream); background:linear-gradient(180deg,#202243,#171827); }
+    .wrap { max-width:1200px; margin:0 auto; padding:12px; }
+    .top { position:sticky; top:0; z-index:8; background:rgba(26,27,46,.92); backdrop-filter:blur(6px); border-bottom:1px solid rgba(255,255,255,.1); }
+    .top-inner { max-width:1200px; margin:0 auto; padding:10px 12px; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .title { font-family:"Space Mono",monospace; font-size:.95rem; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    button, select, input { font:inherit; }
+    .tab-btn,.btn { min-height:44px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:#2d2f4f; color:var(--cream); padding:10px 12px; cursor:pointer; }
+    .tab-btn.active { border-color:var(--teal); color:var(--white); }
+    .hero,.panel { background:var(--dark-alt); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px; margin-top:12px; }
+    h1,h2,h3 { font-family:"Space Mono",monospace; margin:.2rem 0 .8rem; }
+    .muted { color:var(--muted); }
+    .hidden { display:none; }
+    .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:12px; }
+    .controls { display:grid; gap:8px; }
+    label { font-size:.92rem; color:var(--muted); display:grid; gap:4px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    canvas { width:100%; border-radius:12px; background:#16172a; border:1px solid rgba(255,255,255,.08); }
+    .metric { padding:10px; border-left:4px solid var(--mint); background:rgba(0,0,0,.15); border-radius:10px; }
+    .card { padding:10px; background:rgba(0,0,0,.2); border-radius:10px; border:1px solid rgba(255,255,255,.08); }
+    footer { margin:14px 0 8px; text-align:center; color:var(--muted); font-size:.9rem; }
+    @media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+    @media print { .top, .btn, .controls { display:none; } body { background:#fff; color:#111; } .hero,.panel,.card,.metric { background:#fff; color:#111; border-color:#bbb; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="title">Neural Network Playground</div>
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab-btn active" data-tab="what">What Is It?</button>
+        <button class="tab-btn" data-tab="build">Build</button>
+        <button class="tab-btn" data-tab="learn">Watch Learn</button>
+        <button class="tab-btn" data-tab="experiment">Experiment</button>
+        <button class="tab-btn" data-tab="inside">Inside Neuron</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Neural Network Playground</h1>
+      <p class="muted">Analogy first: imagine a team of decision-makers. Each teammate notices different patterns, then they vote. A neural network does this with numbers.</p>
+    </section>
+
+    <section id="what" class="panel tab-panel">
+      <h2>Single Neuron Explorer</h2>
+      <div class="grid2">
+        <div class="card">
+          <p class="muted">Try it: move sliders and notice how one neuron computes <code>w1*x1 + w2*x2 + bias</code>, then applies an activation.</p>
+          <label>x1 <input id="sx1" type="range" min="-2" max="2" value="0.8" step="0.01"></label>
+          <label>x2 <input id="sx2" type="range" min="-2" max="2" value="-0.4" step="0.01"></label>
+          <label>w1 <input id="sw1" type="range" min="-3" max="3" value="1.2" step="0.01"></label>
+          <label>w2 <input id="sw2" type="range" min="-3" max="3" value="-0.7" step="0.01"></label>
+          <label>bias <input id="sb" type="range" min="-2" max="2" value="0.2" step="0.01"></label>
+          <label>activation
+            <select id="actOne">
+              <option>ReLU</option>
+              <option>Sigmoid</option>
+              <option>Tanh</option>
+            </select>
+          </label>
+        </div>
+        <div class="metric" id="oneOut"></div>
+      </div>
+    </section>
+
+    <section id="build" class="panel tab-panel hidden">
+      <h2>Build Your Network</h2>
+      <div class="grid2">
+        <div>
+          <canvas id="plot" width="640" height="420" aria-label="Dataset and decision boundary"></canvas>
+        </div>
+        <div class="controls">
+          <label>Dataset shape
+            <select id="dataset">
+              <option value="blobs">Two Blobs</option>
+              <option value="circle">Circle</option>
+              <option value="xor">XOR</option>
+              <option value="moon">Moon</option>
+              <option value="spiral">Spiral</option>
+            </select>
+          </label>
+          <label>Hidden layers (1-3)
+            <input id="layers" type="range" min="1" max="3" value="1" step="1">
+          </label>
+          <label>Neurons per hidden layer (1-8)
+            <input id="neurons" type="range" min="1" max="8" value="5" step="1">
+          </label>
+          <label>Activation
+            <select id="act">
+              <option>ReLU</option>
+              <option>Sigmoid</option>
+              <option>Tanh</option>
+            </select>
+          </label>
+          <div class="row">
+            <button class="btn" id="regen">Regenerate Data</button>
+            <button class="btn" id="resetNet">Reset Network</button>
+          </div>
+          <div class="metric">Epoch: <span id="epoch">0</span><br>Loss: <span id="loss">-</span><br>Accuracy: <span id="acc">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="learn" class="panel tab-panel hidden">
+      <h2>Watch It Learn</h2>
+      <p class="muted">Try it: press Play and watch the background color change as the boundary improves.</p>
+      <div class="row">
+        <button class="btn" id="play">Play</button>
+        <button class="btn" id="pause">Pause</button>
+        <button class="btn" id="step">Step 20 Epochs</button>
+      </div>
+      <canvas id="lossChart" width="980" height="260" aria-label="Loss chart"></canvas>
+    </section>
+
+    <section id="experiment" class="panel tab-panel hidden">
+      <h2>Experiment Challenges</h2>
+      <div class="card">
+        <p><strong>Challenge 1:</strong> Can one neuron classify a circle dataset? Try layers = 1 and neurons = 1.</p>
+        <p><strong>Challenge 2:</strong> Try spiral with few neurons. Notice underfitting first, then better fit as capacity increases.</p>
+        <p><strong>Challenge 3:</strong> Set neurons high and train long. Check if boundary starts memorizing tiny details.</p>
+      </div>
+    </section>
+
+    <section id="inside" class="panel tab-panel hidden">
+      <h2>Inside a Neuron</h2>
+      <div class="grid2">
+        <div class="card">
+          <p class="muted">A neuron is a weighted vote. You can tune its bias and weights like dials.</p>
+          <p id="insideText"></p>
+        </div>
+        <canvas id="actPlot" width="500" height="300" aria-label="Activation graph"></canvas>
+      </div>
+    </section>
+
+    <footer>AI &amp; ML Interactive Lab • Valley Stream Central High School District • Built for learning, not grades 🎓</footer>
+  </main>
+
+  <script>
+    const tabs = [...document.querySelectorAll('.tab-btn')];
+    const panels = [...document.querySelectorAll('.tab-panel')];
+    tabs.forEach(btn => btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      panels.forEach(p => p.classList.add('hidden'));
+      document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    }));
+
+    const sx1 = document.getElementById('sx1');
+    const sx2 = document.getElementById('sx2');
+    const sw1 = document.getElementById('sw1');
+    const sw2 = document.getElementById('sw2');
+    const sb = document.getElementById('sb');
+    const actOne = document.getElementById('actOne');
+    const oneOut = document.getElementById('oneOut');
+    const insideText = document.getElementById('insideText');
+
+    function activate(z, a) {
+      if (a === 'ReLU') return Math.max(0, z);
+      if (a === 'Sigmoid') return 1 / (1 + Math.exp(-z));
+      return Math.tanh(z);
+    }
+
+    function updateOne() {
+      const x1 = +sx1.value, x2 = +sx2.value, w1 = +sw1.value, w2 = +sw2.value, b = +sb.value;
+      const z = w1 * x1 + w2 * x2 + b;
+      const a = activate(z, actOne.value);
+      oneOut.innerHTML = `Weighted sum z = (${w1.toFixed(2)} × ${x1.toFixed(2)}) + (${w2.toFixed(2)} × ${x2.toFixed(2)}) + ${b.toFixed(2)} = <strong>${z.toFixed(3)}</strong><br>Activation (${actOne.value}) output = <strong>${a.toFixed(3)}</strong>`;
+      insideText.textContent = `Current neuron: z=${z.toFixed(3)}, output=${a.toFixed(3)} using ${actOne.value}.`;
+      drawActivationGraph();
+    }
+    [sx1,sx2,sw1,sw2,sb,actOne].forEach(el => el.addEventListener('input', updateOne));
+
+    const plot = document.getElementById('plot');
+    const ctx = plot.getContext('2d');
+    const lossChart = document.getElementById('lossChart');
+    const lctx = lossChart.getContext('2d');
+    const actPlot = document.getElementById('actPlot');
+    const actCtx = actPlot.getContext('2d');
+
+    const datasetSel = document.getElementById('dataset');
+    const layersInput = document.getElementById('layers');
+    const neuronsInput = document.getElementById('neurons');
+    const actSel = document.getElementById('act');
+    const epochEl = document.getElementById('epoch');
+    const lossEl = document.getElementById('loss');
+    const accEl = document.getElementById('acc');
+
+    let data = [];
+    let net;
+    let running = false;
+    let epoch = 0;
+    let lossHist = [];
+
+    function randn() {
+      let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+      return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+    }
+
+    function makeDataset(type, n=220) {
+      const pts = [];
+      if (type === 'blobs') {
+        for (let i=0;i<n;i++) {
+          const c = i < n/2 ? 0 : 1;
+          const mx = c ? 1.2 : -1.2, my = c ? 1 : -1;
+          pts.push({x: mx + 0.45*randn(), y: my + 0.45*randn(), label:c});
+        }
+      } else if (type === 'circle') {
+        for (let i=0;i<n;i++) {
+          const x = (Math.random()*2-1)*1.8, y = (Math.random()*2-1)*1.8;
+          const r = Math.hypot(x,y);
+          pts.push({x,y,label: r < 0.9 ? 1 : 0});
+        }
+      } else if (type === 'xor') {
+        for (let i=0;i<n;i++) {
+          const x = (Math.random()*2-1)*1.8, y = (Math.random()*2-1)*1.8;
+          pts.push({x,y,label: (x*y > 0) ? 1 : 0});
+        }
+      } else if (type === 'moon') {
+        for (let i=0;i<n/2;i++) {
+          const t = Math.random()*Math.PI;
+          pts.push({x: Math.cos(t)+0.1*randn(), y: Math.sin(t)+0.1*randn(), label:0});
+          pts.push({x: 1-Math.cos(t)+0.1*randn(), y: -Math.sin(t)+0.5+0.1*randn(), label:1});
+        }
+        pts.forEach(p => { p.x = (p.x-0.5)*1.7; p.y = (p.y-0.2)*1.7; });
+      } else {
+        for (let i=0;i<n/2;i++) {
+          const r = i/(n/2)*1.5; const t = 1.6*i/(n/2)*Math.PI;
+          pts.push({x:r*Math.cos(t)+0.12*randn(), y:r*Math.sin(t)+0.12*randn(), label:0});
+          pts.push({x:r*Math.cos(t+Math.PI)+0.12*randn(), y:r*Math.sin(t+Math.PI)+0.12*randn(), label:1});
+        }
+      }
+      return pts;
+    }
+
+    function initNet() {
+      const hiddenLayers = +layersInput.value;
+      const hiddenN = +neuronsInput.value;
+      const sizes = [2];
+      for (let i=0;i<hiddenLayers;i++) sizes.push(hiddenN);
+      sizes.push(1);
+      net = [];
+      for (let l=0;l<sizes.length-1;l++) {
+        const inS = sizes[l], outS = sizes[l+1];
+        const W = Array.from({length: outS}, () => Array.from({length: inS}, () => (Math.random()*2-1)*0.8));
+        const b = Array.from({length: outS}, () => 0);
+        net.push({W,b});
+      }
+      epoch = 0; lossHist = [];
+      updateStats(0,0);
+    }
+
+    function act(z) {
+      const a = actSel.value;
+      if (a === 'ReLU') return Math.max(0,z);
+      if (a === 'Sigmoid') return 1/(1+Math.exp(-z));
+      return Math.tanh(z);
+    }
+    function dact(z) {
+      const a = actSel.value;
+      if (a === 'ReLU') return z > 0 ? 1 : 0;
+      if (a === 'Sigmoid') {
+        const s = 1/(1+Math.exp(-z)); return s*(1-s);
+      }
+      const t = Math.tanh(z); return 1-t*t;
+    }
+    function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+
+    function forward(x,y) {
+      let a = [x,y];
+      const cache = [];
+      for (let l=0;l<net.length;l++) {
+        const {W,b} = net[l];
+        const z = W.map((row,i) => row.reduce((s,w,j)=>s+w*a[j], b[i]));
+        let next;
+        if (l === net.length-1) next = z.map(sigmoid);
+        else next = z.map(act);
+        cache.push({aIn:a,z,aOut:next});
+        a = next;
+      }
+      return {out:a[0], cache};
+    }
+
+    function trainBatch(batch=50, lr=0.04) {
+      let loss = 0, correct = 0;
+      for (let i=0;i<batch;i++) {
+        const p = data[(Math.random()*data.length)|0];
+        const {out,cache} = forward(p.x,p.y);
+        const y = p.label;
+        loss += -(y*Math.log(out+1e-8)+(1-y)*Math.log(1-out+1e-8));
+        correct += ((out>0.5?1:0)===y) ? 1 : 0;
+
+        const deltas = new Array(net.length);
+        deltas[net.length-1] = [out-y];
+        for (let l=net.length-2;l>=0;l--) {
+          const nextW = net[l+1].W;
+          const nextDelta = deltas[l+1];
+          const z = cache[l].z;
+          const cur = z.map((zv, j) => {
+            let s = 0;
+            for (let k=0;k<nextDelta.length;k++) s += nextW[k][j] * nextDelta[k];
+            return s * dact(zv);
+          });
+          deltas[l] = cur;
+        }
+        for (let l=0;l<net.length;l++) {
+          const aIn = cache[l].aIn;
+          for (let o=0;o<net[l].W.length;o++) {
+            for (let j=0;j<net[l].W[o].length;j++) net[l].W[o][j] -= lr * deltas[l][o] * aIn[j];
+            net[l].b[o] -= lr * deltas[l][o];
+          }
+        }
+      }
+      epoch += batch;
+      loss /= batch;
+      const acc = correct / batch;
+      lossHist.push(loss);
+      if (lossHist.length > 260) lossHist.shift();
+      updateStats(loss, acc);
+    }
+
+    function predict(x,y) { return forward(x,y).out; }
+
+    function toCanvas(x,y) {
+      return {cx: (x+2.2)/4.4*plot.width, cy: plot.height-(y+2.2)/4.4*plot.height};
+    }
+
+    function drawBoundary() {
+      const step = 14;
+      for (let y=0;y<plot.height;y+=step) {
+        for (let x=0;x<plot.width;x+=step) {
+          const rx = x/plot.width*4.4-2.2;
+          const ry = (plot.height-y)/plot.height*4.4-2.2;
+          const p = predict(rx,ry);
+          const r = Math.round(255*(1-p)*0.2 + 72*p);
+          const g = Math.round(180*p + 60*(1-p));
+          const b = Math.round(216*(1-p)+120*p);
+          ctx.fillStyle = `rgba(${r},${g},${b},0.28)`;
+          ctx.fillRect(x,y,step,step);
+        }
+      }
+      data.forEach(pt => {
+        const {cx,cy} = toCanvas(pt.x,pt.y);
+        ctx.beginPath();
+        ctx.arc(cx,cy,4,0,Math.PI*2);
+        ctx.fillStyle = pt.label ? '#48E5C2' : '#FFBE0B';
+        ctx.fill();
+        ctx.strokeStyle = '#10121f'; ctx.stroke();
+      });
+    }
+
+    function drawLoss() {
+      lctx.clearRect(0,0,lossChart.width,lossChart.height);
+      lctx.fillStyle = '#151627'; lctx.fillRect(0,0,lossChart.width,lossChart.height);
+      lctx.strokeStyle = 'rgba(255,255,255,.15)'; lctx.strokeRect(1,1,lossChart.width-2,lossChart.height-2);
+      if (lossHist.length < 2) return;
+      const maxL = Math.max(...lossHist, 0.01);
+      lctx.beginPath();
+      lossHist.forEach((v,i) => {
+        const x = i/(lossHist.length-1)*(lossChart.width-24)+12;
+        const y = lossChart.height-12-(v/maxL)*(lossChart.height-24);
+        if (i===0) lctx.moveTo(x,y); else lctx.lineTo(x,y);
+      });
+      lctx.strokeStyle = '#FF6B6B';
+      lctx.lineWidth = 2;
+      lctx.stroke();
+    }
+
+    function drawActivationGraph() {
+      actCtx.clearRect(0,0,actPlot.width,actPlot.height);
+      actCtx.fillStyle = '#151627'; actCtx.fillRect(0,0,actPlot.width,actPlot.height);
+      actCtx.strokeStyle='rgba(255,255,255,.2)';
+      actCtx.beginPath(); actCtx.moveTo(24,actPlot.height/2); actCtx.lineTo(actPlot.width-12,actPlot.height/2); actCtx.stroke();
+      actCtx.beginPath(); actCtx.moveTo(actPlot.width/2,12); actCtx.lineTo(actPlot.width/2,actPlot.height-12); actCtx.stroke();
+      actCtx.beginPath();
+      for (let i=0;i<=300;i++) {
+        const x = -4 + i/300*8;
+        const y = activate(x, actOne.value);
+        const px = 24 + i/300*(actPlot.width-36);
+        const py = actPlot.height/2 - y*50;
+        if (i===0) actCtx.moveTo(px,py); else actCtx.lineTo(px,py);
+      }
+      actCtx.strokeStyle='#00B4D8'; actCtx.lineWidth=2; actCtx.stroke();
+    }
+
+    function updateStats(loss, acc) {
+      epochEl.textContent = epoch;
+      lossEl.textContent = loss ? loss.toFixed(4) : '-';
+      accEl.textContent = acc ? (acc*100).toFixed(1)+'%' : '-';
+    }
+
+    function redrawAll() {
+      ctx.clearRect(0,0,plot.width,plot.height);
+      drawBoundary();
+      drawLoss();
+    }
+
+    function frame() {
+      if (running) {
+        trainBatch(20, 0.03);
+        redrawAll();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('regen').addEventListener('click', () => {
+      data = makeDataset(datasetSel.value);
+      redrawAll();
+    });
+    document.getElementById('resetNet').addEventListener('click', () => { initNet(); redrawAll(); });
+    document.getElementById('play').addEventListener('click', () => running = true);
+    document.getElementById('pause').addEventListener('click', () => running = false);
+    document.getElementById('step').addEventListener('click', () => { trainBatch(20,0.03); redrawAll(); });
+    [datasetSel,layersInput,neuronsInput,actSel].forEach(el => el.addEventListener('change', () => {
+      data = makeDataset(datasetSel.value); initNet(); redrawAll();
+    }));
+
+    data = makeDataset('blobs');
+    initNet();
+    redrawAll();
+    updateOne();
+    frame();
+  </script>
+</body>
+</html>

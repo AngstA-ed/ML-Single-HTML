@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tokenizer Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1A1B2E;--dark-alt:#252640;--teal:#00B4D8;--mint:#48E5C2;--cream:#F0F0F0;--white:#FFF;--muted:#9B9DB7;--warm:#FF6B6B;--gold:#FFBE0B;--purple:#A78BFA}*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#202243,#161726);color:var(--cream);font-family:"DM Sans",sans-serif}.top{position:sticky;top:0;background:rgba(26,27,46,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.1)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab,.btn,input,select,textarea{font:inherit}
+.tab,.btn{min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#2f3150;color:var(--cream);cursor:pointer}.tab.active{border-color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:12px}.panel{background:var(--dark-alt);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-top:12px}.hidden{display:none}
+h1,h2{font-family:"Space Mono",monospace;margin:.1rem 0 .8rem}.muted{color:var(--muted)}textarea{width:100%;min-height:120px;border-radius:10px;background:#15172b;color:var(--cream);border:1px solid rgba(255,255,255,.14);padding:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px}.tok{display:inline-block;padding:5px 7px;margin:3px;border-radius:8px;background:#2c2f4e;font-family:"Space Mono",monospace;font-size:.82rem}
+.metric{padding:10px;border-left:4px solid var(--gold);background:rgba(0,0,0,.2);border-radius:10px}.row{display:flex;gap:8px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);margin:16px 0 8px}
+@media(max-width:920px){.grid3{grid-template-columns:1fr}}@media print{.top,.btn{display:none}body{background:#fff;color:#111}.panel,.card,.metric{background:#fff;color:#111;border:1px solid #bbb}}
+</style></head><body>
+<header class="top"><div class="topin"><div style="font-family:'Space Mono',monospace">Tokenizer Lab</div><nav class="tabs"><button class="tab active" data-t="why">Why</button><button class="tab" data-t="char">Character</button><button class="tab" data-t="word">Word</button><button class="tab" data-t="bpe">BPE</button><button class="tab" data-t="counter">Counter</button><button class="tab" data-t="compare">Compare</button></nav></div></header>
+<main class="wrap">
+<section class="panel"><h1>Tokenizer Lab</h1><p class="muted">Analogy first: text tokenization is a codebook. Humans read words naturally; computers need a numbered translation first.</p></section>
+<section id="why" class="panel tpanel"><h2>Why Tokenize?</h2><textarea id="input">The cat sat on the mat because it was tired.</textarea><div class="grid3" style="margin-top:10px"><div class="card"><h3>Characters</h3><div id="charBox"></div></div><div class="card"><h3>Words</h3><div id="wordBox"></div></div><div class="card"><h3>Subwords (mock BPE)</h3><div id="subBox"></div></div></div></section>
+<section id="char" class="panel tpanel hidden"><h2>Character Level</h2><div class="metric" id="charMetric"></div></section>
+<section id="word" class="panel tpanel hidden"><h2>Word Level</h2><p class="muted">Try a made-up word below:</p><input id="madeup" style="width:100%;min-height:44px;border-radius:10px;background:#15172b;color:#fff;border:1px solid rgba(255,255,255,.14);padding:10px" value="florptastic"><div class="metric" id="wordMetric" style="margin-top:10px"></div></section>
+<section id="bpe" class="panel tpanel hidden"><h2>BPE Stepper</h2><p class="muted">Click merge repeatedly. You control the algorithm one step at a time.</p><div class="row"><button class="btn" id="mergeBtn">Merge Most Common Pair</button><button class="btn" id="resetBpe">Reset</button></div><div class="card" id="bpeState" style="margin-top:10px"></div></section>
+<section id="counter" class="panel tpanel hidden"><h2>Token Counter</h2><label>Vocabulary size estimate <input id="vocab" type="range" min="50" max="50000" step="50" value="8000"></label><div class="metric" id="counterMetric"></div></section>
+<section id="compare" class="panel tpanel hidden"><h2>Compare Methods</h2><div class="grid3"><div class="card" id="cmp1"></div><div class="card" id="cmp2"></div><div class="card" id="cmp3"></div></div></section>
+<footer>AI &amp; ML Interactive Lab • Valley Stream Central High School District • Built for learning, not grades 🎓</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('.tab')],pan=[...document.querySelectorAll('.tpanel')];tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');pan.forEach(p=>p.classList.add('hidden'));document.getElementById(b.dataset.t).classList.remove('hidden');});
+const input=document.getElementById('input');
+const vocabSet=new Set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?;:-\'"()'.split(''));
+function chars(s){return [...s];}
+function words(s){return s.trim().split(/\s+/).filter(Boolean);}
+function mockSubword(s){return s.split(/(\s+)/).filter(x=>x!=='').flatMap(tok=>{if(/\s+/.test(tok)) return [tok]; if(tok.length<=4) return [tok]; const m=tok.match(/^(.{3})(.*?)(.{2})$/); return m?[m[1],m[2]||'',m[3]].filter(Boolean):[tok];});}
+function idMap(toks){const m=new Map();let id=0;return toks.map(t=>{if(!m.has(t))m.set(t,id++);return [t,m.get(t)];});}
+function renderTokens(el,toks){el.innerHTML='';toks.forEach(t=>{const span=document.createElement('span');span.className='tok';span.textContent=t;el.appendChild(span);});}
+function refresh(){const s=input.value;const c=chars(s),w=words(s),sb=mockSubword(s);renderTokens(charBox,c);renderTokens(wordBox,w);renderTokens(subBox,sb.filter(x=>!/^\s+$/.test(x)));
+const cids=idMap(c),wids=idMap(w);charMetric.textContent=`Characters: ${c.length} tokens. Vocab needed for English chars is often around ~100.`;
+counter();compare();
+wordMetric.textContent=`Word tokens: ${w.length}. Unknown-word risk: words not in vocab become <UNK>.`;
+}
+const madeup=document.getElementById('madeup');madeup.oninput=()=>{const w=madeup.value.trim();const known=['cat','dog','movie','homework','computer','science'];const res=known.includes(w.toLowerCase())?`"${w}" is in vocab.`:`"${w}" -> <UNK> in strict word-level tokenization.`;wordMetric.textContent=res;};
+let bpeTokens=[];
+function initBpe(){bpeTokens='banana bandana banana'.split('').map(ch=>ch===' ' ? '▁' : ch);drawBpe();}
+function pairCounts(arr){const cnt=new Map();for(let i=0;i<arr.length-1;i++){const p=arr[i]+' '+arr[i+1];cnt.set(p,(cnt.get(p)||0)+1);}return [...cnt.entries()].sort((a,b)=>b[1]-a[1]);}
+function mergeOnce(){const pairs=pairCounts(bpeTokens);if(!pairs.length)return;const best=pairs[0][0].split(' ');const merged=[];for(let i=0;i<bpeTokens.length;i++){if(i<bpeTokens.length-1&&bpeTokens[i]===best[0]&&bpeTokens[i+1]===best[1]){merged.push(best[0]+best[1]);i++;}else merged.push(bpeTokens[i]);}bpeTokens=merged;drawBpe();}
+function drawBpe(){const pairs=pairCounts(bpeTokens);bpeState.innerHTML=`<strong>Sequence</strong><br>${bpeTokens.map(t=>`<span class='tok'>${t}</span>`).join('')}<br><br><strong>Most common pair:</strong> ${pairs[0]?pairs[0][0]+' ('+pairs[0][1]+')':'None'}`;}
+mergeBtn.onclick=mergeOnce;resetBpe.onclick=initBpe;
+function counter(){const txt=input.value;const v=+vocab.value;const charCount=chars(txt).length;const wordCount=words(txt).length;const subCount=Math.ceil(wordCount*1.35 - Math.log10(v)*0.8);counterMetric.innerHTML=`Vocab size: <strong>${v}</strong><br>Estimated char tokens: <strong>${charCount}</strong><br>Word tokens: <strong>${wordCount}</strong><br>Subword estimate: <strong>${Math.max(1,subCount)}</strong><br><span class='muted'>Lower-quality tokenization can increase compute cost.</span>`;}
+vocab.oninput=counter;
+function compare(){const t=input.value;const c=chars(t).length,w=words(t).length,s=Math.max(1,mockSubword(t).filter(x=>!/^\s+$/.test(x)).length);cmp1.innerHTML=`<h3>Character</h3><p>${c} tokens</p><p class='muted'>Reliable, but long sequences.</p>`;cmp2.innerHTML=`<h3>Word</h3><p>${w} tokens</p><p class='muted'>Compact, but <UNK> problem.</p>`;cmp3.innerHTML=`<h3>Subword</h3><p>${s} tokens</p><p class='muted'>Balanced approach used by GPT models.</p>`;}
+input.oninput=refresh;refresh();initBpe();
+</script>
+</body></html>

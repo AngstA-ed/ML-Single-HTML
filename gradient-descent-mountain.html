@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient Descent Mountain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1A1B2E;--dark-alt:#252640;--teal:#00B4D8;--mint:#48E5C2;--cream:#F0F0F0;--white:#FFF;--muted:#9B9DB7;--warm:#FF6B6B;--gold:#FFBE0B;--purple:#A78BFA}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#202243,#161726);color:var(--cream);font-family:"DM Sans",sans-serif}
+.top{position:sticky;top:0;background:rgba(26,27,46,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.1);z-index:4}
+.topin{max-width:1180px;margin:0 auto;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#2f3150;color:var(--cream);cursor:pointer}
+.tab.active{border-color:var(--teal)}.wrap{max-width:1180px;margin:0 auto;padding:12px}.panel{background:var(--dark-alt);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-top:12px}
+.hidden{display:none}h1,h2{font-family:"Space Mono",monospace;margin:.1rem 0 .8rem}.muted{color:var(--muted)}canvas{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#141628}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:12px}.ctrl{display:grid;gap:8px}.btn,input,select{font:inherit}.btn{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#2f3150;color:var(--cream);padding:10px 12px;cursor:pointer}
+.metric{padding:10px;border-left:4px solid var(--gold);background:rgba(0,0,0,.18);border-radius:10px}footer{text-align:center;color:var(--muted);margin:16px 0 8px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}@media print{.top,.ctrl,.btn{display:none}body{background:#fff;color:#111}.panel,.metric{background:#fff;color:#111;border:1px solid #bbb}}
+</style></head>
+<body>
+<header class="top"><div class="topin"><div style="font-family:'Space Mono',monospace">Gradient Descent Mountain</div><nav class="tabs"><button class="tab active" data-t="idea">Idea</button><button class="tab" data-t="two">2D Explorer</button><button class="tab" data-t="three">3D Mountain</button><button class="tab" data-t="race">Optimizer Race</button><button class="tab" data-t="lr">Learning Rate</button><button class="tab" data-t="connect">Connect</button></nav></div></header>
+<main class="wrap">
+<section class="panel"><h1>Gradient Descent Mountain</h1><p class="muted">Analogy first: you are in thick fog on a mountain. You can only feel slope under your feet, so you step downhill. Repeating that rule is gradient descent.</p></section>
+<section id="idea" class="panel tpanel"><h2>The Idea</h2><p>Try it: click in the 2D tab to drop the ball on a hill. Notice how step size (learning rate) changes speed and stability.</p></section>
+<section id="two" class="panel tpanel hidden"><h2>2D Explorer</h2><div class="grid"><canvas id="c2" width="820" height="360"></canvas><div class="ctrl"><label>Function <select id="fn2"><option value="bowl">Simple Bowl</option><option value="multi">Multiple Valleys</option><option value="flat">Flat Region</option><option value="cliff">Sharp Cliff</option></select></label><label>Learning rate <input id="lr2" type="range" min="0.001" max="1" step="0.001" value="0.05"></label><label><input id="arrow" type="checkbox" checked> Show gradient arrow</label><button class="btn" id="start2">Start</button><button class="btn" id="stop2">Stop</button><button class="btn" id="reset2">Reset</button><div class="metric">x: <span id="xv">-</span><br>loss: <span id="lv">-</span></div></div></div></section>
+<section id="three" class="panel tpanel hidden"><h2>3D Mountain (projected)</h2><p class="muted">Rotate view and watch descent on a projected 3D landscape.</p><canvas id="c3" width="980" height="420"></canvas><div class="ctrl"><label>Rotation <input id="rot" type="range" min="-1.5" max="1.5" step="0.01" value="0.3"></label></div></section>
+<section id="race" class="panel tpanel hidden"><h2>Optimizer Race</h2><canvas id="cr" width="980" height="320"></canvas><div class="row"><button class="btn" id="raceGo">Run Race</button></div></section>
+<section id="lr" class="panel tpanel hidden"><h2>Learning Rate Exploration</h2><p id="lrText" class="metric"></p></section>
+<section id="connect" class="panel tpanel hidden"><h2>Connect to AI</h2><p>The landscape is <strong>loss</strong>. The ball position is the model's <strong>weights</strong>. Stepping downhill means reducing error. Real models do this in millions of dimensions.</p></section>
+<footer>AI &amp; ML Interactive Lab • Valley Stream Central High School District • Built for learning, not grades 🎓</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('.tab')],pan=[...document.querySelectorAll('.tpanel')];tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');pan.forEach(p=>p.classList.add('hidden'));document.getElementById(b.dataset.t).classList.remove('hidden');});
+const c2=document.getElementById('c2'),x2=c2.getContext('2d'),fn2=document.getElementById('fn2'),lr2=document.getElementById('lr2');
+const xv=document.getElementById('xv'),lv=document.getElementById('lv');let ball={x:0,v:0},run=false,path=[];
+function f(x){const t=fn2.value; if(t==='bowl') return 0.25*x*x+0.8; if(t==='multi') return 0.08*x*x+0.6*Math.sin(1.8*x)+1.3; if(t==='flat') return 1.2+0.08*x*x*x*x; return Math.exp(0.5*x)+0.06*x*x;}
+function g(x){const e=.0001; return (f(x+e)-f(x-e))/(2*e);} 
+function draw2(){x2.clearRect(0,0,c2.width,c2.height);x2.fillStyle='#131526';x2.fillRect(0,0,c2.width,c2.height);x2.strokeStyle='rgba(255,255,255,.15)';x2.strokeRect(1,1,c2.width-2,c2.height-2);
+x2.beginPath();for(let i=0;i<c2.width;i++){const wx=i/c2.width*10-5;const y=330-(f(wx)*90);if(i===0)x2.moveTo(i,y);else x2.lineTo(i,y);}x2.strokeStyle='#A78BFA';x2.lineWidth=2;x2.stroke();
+x2.beginPath();path.forEach((px,i)=>{const py=330-f(px)*90; if(i===0)x2.moveTo((px+5)/10*c2.width,py);else x2.lineTo((px+5)/10*c2.width,py);});x2.strokeStyle='#48E5C2';x2.stroke();
+const bx=(ball.x+5)/10*c2.width, by=330-f(ball.x)*90; x2.beginPath();x2.arc(bx,by,8,0,Math.PI*2);x2.fillStyle='#FFBE0B';x2.fill();
+if(document.getElementById('arrow').checked){const grad=g(ball.x);x2.beginPath();x2.moveTo(bx,by);x2.lineTo(bx-grad*25,by-grad*15);x2.strokeStyle='#FF6B6B';x2.stroke();}
+xv.textContent=ball.x.toFixed(3); lv.textContent=f(ball.x).toFixed(3);
+}
+c2.addEventListener('click',e=>{const r=c2.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*c2.width;ball.x=px/c2.width*10-5;ball.v=0;path=[ball.x];draw2();});
+document.getElementById('start2').onclick=()=>run=true;document.getElementById('stop2').onclick=()=>run=false;document.getElementById('reset2').onclick=()=>{ball={x:2.8,v:0};path=[ball.x];draw2();};fn2.onchange=()=>{path=[ball.x];draw2(); updateLrText();};lr2.oninput=updateLrText;
+function step2(){if(run){const lr=+lr2.value;ball.v=0.7*ball.v + g(ball.x);ball.x -= lr*ball.v; ball.x=Math.max(-5,Math.min(5,ball.x)); path.push(ball.x); if(path.length>250) path.shift(); draw2();} requestAnimationFrame(step2);} 
+
+const c3=document.getElementById('c3'),x3=c3.getContext('2d'),rot=document.getElementById('rot');let t=0;
+function h(x,y){return 0.25*(x*x+y*y)+0.9*Math.sin(1.2*x)*Math.cos(1.1*y);}function proj(x,y,z,a){const rx=x*Math.cos(a)-y*Math.sin(a), ry=x*Math.sin(a)+y*Math.cos(a);return {x:490+rx*70,y:220+ry*22-z*28};}
+function draw3(){x3.clearRect(0,0,c3.width,c3.height);x3.fillStyle='#121426';x3.fillRect(0,0,c3.width,c3.height);const a=+rot.value;
+for(let y=-3;y<=3;y+=0.25){x3.beginPath();for(let x=-3;x<=3;x+=0.25){const p=proj(x,y,h(x,y),a);if(x===-3)x3.moveTo(p.x,p.y);else x3.lineTo(p.x,p.y);}x3.strokeStyle='rgba(167,139,250,.35)';x3.stroke();}
+let bx=Math.cos(t)*2, by=Math.sin(t)*2, lr=0.02; const gx=(h(bx+.01,by)-h(bx-.01,by))/.02, gy=(h(bx,by+.01)-h(bx,by-.01))/.02; bx-=lr*gx; by-=lr*gy; t+=0.02;
+const bp=proj(bx,by,h(bx,by),a); x3.beginPath(); x3.arc(bp.x,bp.y,7,0,Math.PI*2); x3.fillStyle='#FFBE0B'; x3.fill(); requestAnimationFrame(draw3);} 
+
+const cr=document.getElementById('cr'),xr=cr.getContext('2d');
+function race(){const names=['GD','Momentum','Adam'];const cols=['#FFBE0B','#48E5C2','#00B4D8'];let xs=[4,4,4],vs=[0,0,0],m=[0,0,0],v=[0,0,0],it=0;
+function r(){xr.clearRect(0,0,cr.width,cr.height);xr.fillStyle='#131526';xr.fillRect(0,0,cr.width,cr.height);
+for(let j=0;j<3;j++){const grad=g(xs[j]); if(j===0){xs[j]-=0.04*grad;} else if(j===1){vs[j]=0.85*vs[j]+grad; xs[j]-=0.04*vs[j];} else {m[j]=0.9*m[j]+0.1*grad; v[j]=0.99*v[j]+0.01*grad*grad; xs[j]-=0.08*m[j]/(Math.sqrt(v[j])+1e-6);} xs[j]=Math.max(-5,Math.min(5,xs[j]));
+const y=80+j*80, px=(xs[j]+5)/10*cr.width; xr.fillStyle=cols[j]; xr.beginPath(); xr.arc(px,y,10,0,Math.PI*2); xr.fill(); xr.fillStyle='#ddd'; xr.fillText(names[j]+` loss=${f(xs[j]).toFixed(2)}`,20,y+5);} it++; if(it<260) requestAnimationFrame(r);} r();}
+
+document.getElementById('raceGo').onclick=race;
+function updateLrText(){const lr=+lr2.value;const msg=lr<0.005?'Too small: barely moves.':lr<0.08?'Just right: stable descent.':lr<0.8?'Too big: bouncy steps.':'Way too big: likely diverges.';document.getElementById('lrText').textContent=`Learning rate = ${lr.toFixed(3)}. ${msg}`;}
+ball={x:2.8,v:0};path=[ball.x];draw2();step2();draw3();updateLrText();
+</script>
+</body></html>

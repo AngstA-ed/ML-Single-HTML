@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loss Function Zoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1A1B2E;--dark-alt:#252640;--teal:#00B4D8;--mint:#48E5C2;--cream:#F0F0F0;--white:#FFF;--muted:#9B9DB7;--warm:#FF6B6B;--gold:#FFBE0B;--purple:#A78BFA}*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#202243,#161726);color:var(--cream);font-family:"DM Sans",sans-serif}.top{position:sticky;top:0;z-index:4;background:rgba(26,27,46,.92);border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab,.btn,input,select{font:inherit}.tab,.btn{min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#2f3150;color:var(--cream);cursor:pointer}.tab.active{border-color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:12px}.panel{background:var(--dark-alt);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-top:12px}.hidden{display:none}
+h1,h2{font-family:"Space Mono",monospace;margin:.1rem 0 .8rem}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 320px;gap:12px}canvas{width:100%;background:#131527;border:1px solid rgba(255,255,255,.1);border-radius:12px}
+.metric{padding:10px;border-left:4px solid var(--warm);background:rgba(0,0,0,.18);border-radius:10px}.card{padding:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:10px}footer{text-align:center;color:var(--muted);margin:16px 0 8px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}@media print{.top,.btn{display:none}body{background:#fff;color:#111}.panel,.card,.metric{background:#fff;color:#111;border:1px solid #bbb}}
+</style></head><body>
+<header class="top"><div class="topin"><div style="font-family:'Space Mono',monospace">Loss Function Zoo</div><nav class="tabs"><button class="tab active" data-t="what">What is Loss?</button><button class="tab" data-t="mse">MSE</button><button class="tab" data-t="mae">MAE</button><button class="tab" data-t="ce">Cross-Entropy</button><button class="tab" data-t="choose">Choose</button></nav></div></header>
+<main class="wrap">
+<section class="panel"><h1>Loss Function Zoo</h1><p class="muted">Analogy first: loss is like a teacher's grading rubric. It measures how far a model's answer is from the target answer.</p></section>
+<section id="what" class="panel tpanel"><h2>What is Loss?</h2><p>Lower loss means better fit to data. Different tasks need different ways to measure “wrongness.”</p></section>
+<section id="mse" class="panel tpanel hidden"><h2>MSE Explorer</h2><div class="grid"><canvas id="msec" width="760" height="320"></canvas><div><label>Target <input id="t1" type="range" min="-10" max="10" step="0.1" value="4"></label><label>Prediction <input id="p1" type="range" min="-10" max="10" step="0.1" value="-1"></label><div class="metric" id="m1"></div></div></div></section>
+<section id="mae" class="panel tpanel hidden"><h2>MAE Explorer</h2><div class="grid"><canvas id="maec" width="760" height="320"></canvas><div><label>Target <input id="t2" type="range" min="-10" max="10" step="0.1" value="4"></label><label>Prediction <input id="p2" type="range" min="-10" max="10" step="0.1" value="-1"></label><div class="metric" id="m2"></div></div></div></section>
+<section id="ce" class="panel tpanel hidden"><h2>Cross-Entropy Explorer</h2><div class="grid"><canvas id="cec" width="760" height="320"></canvas><div><label>True label <select id="lbl"><option value="1">Positive</option><option value="0">Negative</option></select></label><label>Model probability for positive <input id="prob" type="range" min="0.001" max="0.999" step="0.001" value="0.500"></label><div class="metric" id="m3"></div></div></div></section>
+<section id="choose" class="panel tpanel hidden"><h2>Choosing a Loss</h2><div class="card"><p><strong>Regression</strong>: MSE or MAE</p><p><strong>Classification</strong>: Cross-entropy</p><p><strong>Outliers matter less?</strong> Prefer MAE.</p><p><strong>Want stronger penalty for big misses?</strong> Prefer MSE.</p></div></section>
+<footer>AI &amp; ML Interactive Lab • Valley Stream Central High School District • Built for learning, not grades 🎓</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('.tab')],pan=[...document.querySelectorAll('.tpanel')];tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');pan.forEach(p=>p.classList.add('hidden'));document.getElementById(b.dataset.t).classList.remove('hidden');});
+function drawLine(can,target,pred,color){const c=can.getContext('2d');c.clearRect(0,0,can.width,can.height);c.fillStyle='#121426';c.fillRect(0,0,can.width,can.height);c.strokeStyle='rgba(255,255,255,.2)';c.beginPath();c.moveTo(30,can.height/2);c.lineTo(can.width-20,can.height/2);c.stroke();
+const map=v=>30+(v+10)/20*(can.width-60),ty=can.height/2-40,py=can.height/2+40;c.fillStyle='#FFBE0B';c.beginPath();c.arc(map(target),ty,8,0,Math.PI*2);c.fill();c.fillStyle='#48E5C2';c.beginPath();c.arc(map(pred),py,8,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(map(target),ty);c.lineTo(map(pred),py);c.stroke();}
+function updMSE(){const t=+t1.value,p=+p1.value,err=t-p,mse=err*err;drawLine(msec,t,p,'#FF6B6B');m1.textContent=`Error = ${err.toFixed(2)}; MSE = error² = ${mse.toFixed(3)}.`;}[t1,p1].forEach(x=>x.oninput=updMSE);
+function updMAE(){const t=+t2.value,p=+p2.value,err=Math.abs(t-p);drawLine(maec,t,p,'#00B4D8');m2.textContent=`Absolute error = |target - prediction| = ${err.toFixed(3)}.`;}[t2,p2].forEach(x=>x.oninput=updMAE);
+function updCE(){const y=+lbl.value,p=+prob.value,ce=-(y*Math.log(p)+(1-y)*Math.log(1-p));const c=cec.getContext('2d');c.clearRect(0,0,cec.width,cec.height);c.fillStyle='#121426';c.fillRect(0,0,cec.width,cec.height);
+c.beginPath();for(let i=1;i<999;i++){const pp=i/1000;const v=-(y*Math.log(pp)+(1-y)*Math.log(1-pp));const x=30+pp*(cec.width-60),yy=cec.height-20-Math.min(v,6)/6*(cec.height-40);if(i===1)c.moveTo(x,yy);else c.lineTo(x,yy);}c.strokeStyle='#A78BFA';c.lineWidth=2;c.stroke();
+const x=30+p*(cec.width-60),yy=cec.height-20-Math.min(ce,6)/6*(cec.height-40);c.fillStyle='#FFBE0B';c.beginPath();c.arc(x,yy,7,0,Math.PI*2);c.fill();m3.textContent=`Cross-entropy = ${ce.toFixed(4)}. Confident wrong predictions get heavily penalized.`;}
+[lbl,prob].forEach(x=>x.oninput=updCE);updMSE();updMAE();updCE();
+</script>
+</body></html>
